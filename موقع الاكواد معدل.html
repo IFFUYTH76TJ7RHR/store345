@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STORE KR</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1f1c2c, #928dab);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            margin: auto;
+        }
+
+        h1 {
+            font-size: 24px;
+        }
+
+        .crown {
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        input, select {
+            width: 150px;
+            padding: 5px;
+            font-size: 16px;
+            text-align: center;
+            border: none;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        button {
+            background: #ff4081;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #f50057;
+        }
+
+        /* تصميم أزرار الاختيار */
+        .option-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .option-buttons button {
+            background: #1e90ff;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 5px;
+            position: relative;
+            border: 2px solid transparent; /* حد شفاف افتراضي */
+        }
+
+        .option-buttons button.active {
+            background: #00a743;
+            border: 2px solid red; /* حد أحمر عند التحديد */
+        }
+
+        #codesContainer {
+            margin-top: 20px;
+            padding: 10px;
+        }
+
+        .code-box {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px;
+            margin: 5px;
+            border-radius: 5px;
+            display: inline-block;
+            font-size: 16px;
+        }
+
+        #copyButton {
+            display: none;
+            background: #00c853;
+        }
+
+        #copyButton:hover {
+            background: #00a743;
+        }
+
+        #devCodeSection {
+            display: none;
+            margin-top: 10px;
+        }
+
+        /* تنسيق الفوتر */
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 14px;
+            white-space: nowrap; /* لمنع تغيير السطر */
+        }
+
+        /* تنسيق المربع المنبثق */
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .popup button {
+            background: #ff4081;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .popup button:hover {
+            background: #f50057;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>STORE KR <span class="crown" onclick="showDevCodeInput()">🛒</span></h1>
+        <p>قم بإنشاء أكواد عشوائية بسهولة!</p>
+
+        <label for="codeCount">عدد الأكواد:</label>
+        <input type="number" id="codeCount" value="10" readonly>
+
+        <!-- أزرار اختيار نوع الكود -->
+        <div class="option-buttons">
+            <button onclick="selectCodeType('numbers')" class="active">NUMBERS</button>
+            <button onclick="selectCodeType('letters')">LETTERS</button>
+        </div>
+
+        <label for="codeLength">طول الكود:</label>
+        <select id="codeLength">
+
+            <option value="15">15 حرف/رقم</option>
+                <option value="12">12 حرف/رقم</option>
+              <option value="10">10 حرف/رقم</option>
+               <option value="8">8 حرف/رقم</option>
+                 <option value="6">6 حرف/رقم</option>
+                 <option value="5">5 حرف/رقم</option>
+   <option value="4">4 حرف/رقم</option>
+   <option value="3">3 حرف/رقم</option>
+   </select>
+        <button onclick="generateCodes()">إنشاء الأكواد</button>
+
+        <div id="devCodeSection">
+            <p>أدخل كود المطور:</p>
+            <input type="text" id="devCodeInput" placeholder="اكتب كود المطور">
+            <button onclick="verifyDevCode()">تأكيد</button>
+        </div>
+
+        <button id="copyButton" onclick="copyCodes()">نسخ الأكواد</button>
+
+        <div id="codesContainer"></div>
+    </div>
+
+    <!-- إضافة الفوتر -->
+    <footer>
+        محمد حسن ® free fire جميع الحقوق محفوظة لدى
+    </footer>
+
+    <!-- المربع المنبثق -->
+    <div id="popup" class="popup">
+        <p id="popupMessage"></p>
+        <button onclick="closePopup()">موافق</button>
+    </div>
+
+    <script>
+        let devCodeVerified = false;
+        const DEV_CODE = "htrcbgtoydbjyfbh";
+
+        // تخزين نوع الكود المحدد
+        let selectedCodeType = "numbers"; // الافتراضي هو "أرقام"
+
+        function showDevCodeInput() {
+            document.getElementById("devCodeSection").style.display = "block";
+        }
+
+        function verifyDevCode() {
+            let enteredCode = document.getElementById("devCodeInput").value;
+            if (enteredCode === DEV_CODE) {
+                devCodeVerified = true;
+                showPopup("أنت الآن في وضع التطوير");
+                document.getElementById("codeCount").removeAttribute("readonly");
+                document.getElementById("codeCount").setAttribute("max", "100");
+                document.getElementById("devCodeSection").style.display = "none";
+            } else {
+                showPopup("يرجي إدخال الكود الصحيح");
+            }
+        }
+
+        function selectCodeType(type) {
+            // تحديث نوع الكود المحدد
+            selectedCodeType = type;
+
+            // تحديث تصميم الأزرار
+            let buttons = document.querySelectorAll(".option-buttons button");
+            buttons.forEach(button => {
+                button.classList.remove("active");
+            });
+            event.target.classList.add("active");
+        }
+
+        function generateCodes() {
+            let count = document.getElementById("codeCount").value;
+            let codeLength = parseInt(document.getElementById("codeLength").value);
+            let codesContainer = document.getElementById("codesContainer");
+            codesContainer.innerHTML = "";
+
+            for (let i = 0; i < count; i++) {
+                let code = generateRandomCode(selectedCodeType, codeLength);
+                let codeElement = document.createElement("div");
+                codeElement.className = "code-box";
+                codeElement.textContent = code;
+                codesContainer.appendChild(codeElement);
+            }
+
+            document.getElementById("copyButton").style.display = "inline-block";
+        }
+
+        function generateRandomCode(type, length) {
+            const numbers = "0123456789";
+            const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            let characters = type === "numbers" ? numbers : letters;
+            let result = "";
+
+            for (let i = 0; i < length; i++) {
+                result += characters.charAt(Math.floor(Math.random() * characters.length));
+            }
+
+            return result;
+        }
+
+        function copyCodes() {
+            let codesContainer = document.getElementById("codesContainer");
+            let codesText = "";
+            let codeElements = codesContainer.getElementsByClassName("code-box");
+
+            for (let i = 0; i < codeElements.length; i++) {
+                codesText += codeElements[i].textContent + "\n";
+            }
+
+            navigator.clipboard.writeText(codesText).then(() => {
+                showPopup("تم نسخ الأكواد بنجاح");
+            });
+        }
+
+        // إظهار المربع المنبثق
+        function showPopup(message) {
+            let popup = document.getElementById("popup");
+            let popupMessage = document.getElementById("popupMessage");
+            popupMessage.textContent = message;
+            popup.style.display = "flex";
+        }
+
+        // إغلاق المربع المنبثق
+        function closePopup() {
+            let popup = document.getElementById("popup");
+            popup.style.display = "none";
+        }
+    </script>
+
+</body>
+</html>
